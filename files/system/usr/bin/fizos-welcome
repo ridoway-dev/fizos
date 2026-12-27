@@ -11,17 +11,42 @@ if [ ! -f "$FLAG" ]; then
   fi
   kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark >/dev/null 2>&1 || true
 
-  # Set Kickoff (Start Menu) icon to FizOS f. icon & floating panel if present
-  if [ -f "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" ]; then
-    python3 - << 'PY' >/dev/null 2>&1 || true
+  # Configure Floating Translucent Panel, Kickoff f. icon, and Pinned Apps
+  python3 - << 'PY' >/dev/null 2>&1 || true
+import re
 from pathlib import Path
-p = Path.home() / ".config/plasma-org.kde.plasma.desktop-appletsrc"
-txt = p.read_text(encoding="utf-8", errors="ignore")
-if "org.kde.plasma.kickoff" in txt and "icon=/usr/share/pixmaps/fizos-icon.svg" not in txt:
-    txt = txt.replace("plugin=org.kde.plasma.kickoff\n", "plugin=org.kde.plasma.kickoff\nicon=/usr/share/pixmaps/fizos-icon.svg\n")
-    p.write_text(txt, encoding="utf-8")
+
+applets = Path.home() / ".config/plasma-org.kde.plasma.desktop-appletsrc"
+if applets.exists():
+    txt = applets.read_text(encoding="utf-8", errors="ignore")
+    if "org.kde.plasma.kickoff" in txt and "icon=/usr/share/pixmaps/fizos-icon.svg" not in txt:
+        txt = txt.replace(
+            "plugin=org.kde.plasma.kickoff\n",
+            "plugin=org.kde.plasma.kickoff\nicon=/usr/share/pixmaps/fizos-icon.svg\n",
+        )
+    if "org.kde.plasma.icontasks" in txt and "launchers=" not in txt:
+        pinned = (
+            "launchers=applications:com.brave.Browser.desktop,"
+            "applications:org.kde.dolphin.desktop,"
+            "applications:org.kde.konsole.desktop,"
+            "applications:com.visualstudio.code.desktop,"
+            "applications:org.kde.discover.desktop\n"
+        )
+        txt = txt.replace(
+            "plugin=org.kde.plasma.icontasks\n",
+            "plugin=org.kde.plasma.icontasks\n" + pinned,
+        )
+    applets.write_text(txt, encoding="utf-8")
+
+plasmarc = Path.home() / ".config/plasmashellrc"
+if plasmarc.exists():
+    ptxt = plasmarc.read_text(encoding="utf-8", errors="ignore")
+    if "floating=" not in ptxt:
+        ptxt = re.sub(r"(\[PlasmaViews\]\[Panel \d+\])", r"\1\nfloating=1\npanelOpacity=1", ptxt)
+        plasmarc.write_text(ptxt, encoding="utf-8")
 PY
-  fi
+
+  systemctl --user restart plasma-plasmashell >/dev/null 2>&1 || true
   touch "$FLAG"
 fi
 
@@ -29,32 +54,6 @@ if [ "${1:-}" = "--autostart" ] && [ -f "$HOME/.config/fizos-welcomed" ]; then
   exit 0
 fi
 
-touch "$HOME/.config/fizos-welcomed"
-
-CHOICE=$(kdialog --title "Welcome to FizOS" \
-  --icon "/usr/share/pixmaps/fizos-icon.png" \
-  --menu "Welcome to FizOS 45! Choose a quick setup action:" \
-  "setup-ai" "Install Local AI (Ollama)" \
-  "setup-dev" "Install Dev Tools (Node.js, Python, GitHub CLI)" \
-  "setup-bangla" "Configure Bengali Keyboard (Probhat / Unijoy)" \
-  "discover" "Open Software Center (Discover)" \
-  "update" "Check for FizOS System Updates" 2>/dev/null || true)
-
-case "$CHOICE" in
-  setup-ai)
-    konsole -e bash -c "ujust setup-ai; read -p 'Press Enter to close...'"
-    ;;
-  setup-dev)
-    konsole -e bash -c "ujust setup-dev; read -p 'Press Enter to close...'"
-    ;;
-  setup-bangla)
-    konsole -e bash -c "ujust setup-bangla; read -p 'Press Enter to close...'"
-    ;;
-  discover)
-    nohup plasma-discover >/dev/null 2>&1 &
-    ;;
-  update)
-    konsole -e bash -c "ujust update; read -p 'Press Enter to close...'"
-    ;;
-esac
-
+if command -v /usr/bin/fizos-welcome-gui >/dev/null 2>&1; then
+  exec /usr/bin/fizos-welcome-gui
+fi

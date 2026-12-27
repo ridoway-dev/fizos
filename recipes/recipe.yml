@@ -36,6 +36,7 @@ modules:
         - virtualbox-guest-additions
         - wl-clipboard
         - papirus-icon-theme
+        - python3-pyqt6
     remove:
       packages:
         - firefox
@@ -56,7 +57,7 @@ modules:
 
   - type: script
     snippets:
-      - chmod +x /usr/bin/fiz /usr/bin/fizos-welcome
+      - chmod +x /usr/bin/fiz /usr/bin/fizos-welcome /usr/bin/fizos-welcome-gui
       - sed -i 's/^NAME=.*/NAME="FizOS"/' /usr/lib/os-release
       - sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="FizOS 45 (KDE Plasma)"/' /usr/lib/os-release
       - sed -i 's|^HOME_URL=.*|HOME_URL="https://github.com/ridoway-dev/fizos"|' /usr/lib/os-release

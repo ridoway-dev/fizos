@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QFont, QIcon, QPixmap
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+
+FLAG_FILE = Path.home() / ".config" / "fizos-welcomed"
+
+
+class ActionCard(QFrame):
+    def __init__(self, title: str, desc: str, btn_text: str, accent: str, callback):
+        super().__init__()
+        self.setObjectName("card")
+        self.setStyleSheet(
+            f"""
+            QFrame#card {{
+                background-color: #161B24;
+                border: 1px solid #262D3D;
+                border-radius: 14px;
+            }}
+            QFrame#card:hover {{
+                border: 1px solid {accent};
+            }}
+            """
+        )
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 14, 16, 14)
+        layout.setSpacing(8)
+
+        lbl_title = QLabel(title)
+        lbl_title.setStyleSheet("color: #F8FAFC; font-size: 14px; font-weight: 700; background: transparent;")
+        layout.addWidget(lbl_title)
+
+        lbl_desc = QLabel(desc)
+        lbl_desc.setWordWrap(True)
+        lbl_desc.setStyleSheet("color: #94A3B8; font-size: 12px; background: transparent;")
+        layout.addWidget(lbl_desc)
+        layout.addStretch()
+
+        btn = QPushButton(btn_text)
+        btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn.setStyleSheet(
+            f"""
+            QPushButton {{
+                background-color: {accent};
+                color: #0B0D12;
+                font-weight: 700;
+                font-size: 12px;
+                padding: 8px 14px;
+                border-radius: 8px;
+                border: none;
+            }}
+            QPushButton:hover {{
+                opacity: 0.9;
+            }}
+            """
+        )
+        btn.clicked.connect(callback)
+        layout.addWidget(btn)
+
+
+class FizOSWelcome(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Welcome to FizOS")
+        self.setFixedSize(720, 500)
+        icon_path = "/usr/share/pixmaps/fizos-icon.png"
+        if os.path.exists(icon_path):
+            self.setWindowIcon(QIcon(icon_path))
+
+        self.setStyleSheet("background-color: #0E1117; color: #F8FAFC;")
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(24, 22, 24, 20)
+        root.setSpacing(18)
+
+        # Header
+        header = QHBoxLayout()
+        header.setSpacing(14)
+
+        logo = QLabel()
+        if os.path.exists(icon_path):
+            logo.setPixmap(QPixmap(icon_path).scaled(52, 52, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        header.addWidget(logo)
+
+        title_col = QVBoxLayout()
+        title_col.setSpacing(2)
+        h1 = QLabel("Welcome to FizOS 45")
+        h1.setFont(QFont("Sans Serif", 18, QFont.Weight.Bold))
+        h1.setStyleSheet("color: #FFFFFF;")
+        sub = QLabel("Fast, unbreakable KDE Plasma Linux — ready for creators, devs & everyday work.")
+        sub.setStyleSheet("color: #94A3B8; font-size: 12px;")
+        title_col.addWidget(h1)
+        title_col.addWidget(sub)
+        header.addLayout(title_col)
+        header.addStretch()
+        root.addLayout(header)
+
+        # Cards Grid
+        grid = QGridLayout()
+        grid.setSpacing(12)
+
+        cards = [
+            ("Local AI (Ollama)", "Run private AI models offline on your own PC.", "Setup AI", "#F7941D", lambda: self.run_konsole("ujust setup-ai")),
+            ("Developer Pack", "Install Node.js, Python & GitHub CLI via Homebrew.", "Setup Dev Tools", "#06B6D4", lambda: self.run_konsole("ujust setup-dev")),
+            ("Bangla Keyboard", "Enable Probhat & Unijoy Bengali typing layout.", "Enable Bangla", "#22C55E", lambda: self.run_konsole("ujust setup-bangla")),
+            ("App Store (Discover)", "Browse & install thousands of verified Flatpak apps.", "Open Discover", "#38BDF8", self.open_discover),
+            ("System Update", "Check & apply atomic FizOS updates with rollback safety.", "Check Updates", "#A78BFA", lambda: self.run_konsole("ujust update")),
+            ("System Info", "View FizOS specs & status inside Konsole.", "Open Terminal", "#FBBF24", lambda: self.run_konsole("fastfetch")),
+        ]
+
+        for idx, (t, d, b, c, fn) in enumerate(cards):
+            grid.addWidget(ActionCard(t, d, b, c, fn), idx // 3, idx % 3)
+
+        root.addLayout(grid)
+
+        # Footer
+        footer = QHBoxLayout()
+        self.chk_startup = QCheckBox("Show on startup")
+        self.chk_startup.setChecked(not FLAG_FILE.exists())
+        self.chk_startup.setStyleSheet("color: #CBD5E1; font-size: 12px;")
+        self.chk_startup.toggled.connect(self.toggle_startup)
+        footer.addWidget(self.chk_startup)
+        footer.addStretch()
+
+        btn_close = QPushButton("Get Started")
+        btn_close.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_close.setStyleSheet(
+            "background-color: #1E293B; color: #F8FAFC; padding: 8px 20px; border-radius: 8px; border: 1px solid #334155; font-weight: 600;"
+        )
+        btn_close.clicked.connect(self.close)
+        footer.addWidget(btn_close)
+        root.addLayout(footer)
+
+    def toggle_startup(self, checked: bool):
+        FLAG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        if checked:
+            if FLAG_FILE.exists():
+                FLAG_FILE.unlink()
+        else:
+            FLAG_FILE.touch()
+
+    def run_konsole(self, cmd: str):
+        subprocess.Popen(["konsole", "-e", "bash", "-c", f"{cmd}; echo; read -p 'Press Enter to close...'"])
+
+    def open_discover(self):
+        subprocess.Popen(["plasma-discover"])
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    win = FizOSWelcome()
+    win.show()
+    sys.exit(app.exec())
+
