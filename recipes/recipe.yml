@@ -1,0 +1,55 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# Image will be published to ghcr.io/<github-username>/fizos
+name: fizos
+description: FizOS — Fast, unbreakable KDE Plasma Linux built for creators, freelancers, and Windows switchers.
+
+base-image: ghcr.io/ublue-os/kinoite-main
+image-version: latest
+
+modules:
+  - type: files
+    files:
+      - source: system
+        destination: /
+
+  - type: dnf
+    repos:
+      copr:
+        - atim/starship
+    install:
+      packages:
+        - starship
+        - fastfetch
+        - btop
+        - git
+        - curl
+        - wget
+        - neovim
+        - distrobox
+        - unzip
+        - p7zip
+        - google-noto-sans-bengali-fonts
+        - lohit-bengali-fonts
+        - ibus-m17n
+        - m17n-db
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks
+
+  - type: default-flatpaks
+    configurations:
+      - notify: true
+        scope: system
+        install:
+          - com.brave.Browser
+          - org.videolan.VLC
+          - com.visualstudio.code
+          - org.libreoffice.LibreOffice
+          - md.obsidian.Obsidian
+          - com.obsproject.Studio
+      - scope: user
+
+  - type: signing
+
