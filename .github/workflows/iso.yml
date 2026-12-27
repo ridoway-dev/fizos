@@ -1,0 +1,44 @@
+name: Generate FizOS ISO
+on:
+  workflow_dispatch:
+
+jobs:
+  generate-iso:
+    name: Build FizOS Installer ISO & Upload to R2
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Maximize runner disk space
+        uses: hastd/free-disk-space@68572aeaadb7f76bd408246328e95926323402b5
+        with:
+          skip-if-available: 80G
+          swapoff: true
+
+      - name: Install BlueBuild CLI
+        run: |
+          podman run --pull always --rm ghcr.io/blue-build/cli:latest-installer | bash
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Generate fizos-latest.iso
+        run: |
+          mkdir -p build-iso-output
+          sudo "$HOME/.cargo/bin/bluebuild" generate-iso \
+            --iso-name fizos-latest.iso \
+            --output-dir build-iso-output \
+            image ghcr.io/ridoway-dev/fizos:latest
+
+      - name: Upload fizos-latest.iso to Cloudflare R2 (overwrites previous)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          ENDPOINT="https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+          BUCKET="${{ secrets.R2_BUCKET_NAME }}"
+          aws s3 cp build-iso-output/fizos-latest.iso "s3://${BUCKET}/iso/fizos-latest.iso" --endpoint-url "${ENDPOINT}"
+          if [ -f build-iso-output/fizos-latest.iso-CHECKSUM ]; then
+            aws s3 cp build-iso-output/fizos-latest.iso-CHECKSUM "s3://${BUCKET}/iso/fizos-latest.iso-CHECKSUM" --endpoint-url "${ENDPOINT}"
+          fi
+
