@@ -20,7 +20,7 @@ setup-bangla:
 
 # Open the FizOS Welcome Screen
 welcome:
-    /usr/local/bin/fizos-welcome
+    /usr/bin/fizos-welcome
 
 # Update FizOS system image
 update:
