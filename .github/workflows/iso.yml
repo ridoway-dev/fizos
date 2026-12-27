@@ -19,12 +19,12 @@ jobs:
       - name: Install BlueBuild CLI
         run: |
           podman run --pull always --rm ghcr.io/blue-build/cli:latest-installer | bash
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          which bluebuild || ls -la /usr/local/bin/bluebuild
 
       - name: Generate fizos-latest.iso
         run: |
           mkdir -p build-iso-output
-          sudo "$HOME/.cargo/bin/bluebuild" generate-iso \
+          sudo /usr/local/bin/bluebuild generate-iso \
             --iso-name fizos-latest.iso \
             --output-dir build-iso-output \
             image ghcr.io/ridoway-dev/fizos:latest
@@ -35,6 +35,9 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
         run: |
+          if ! command -v aws >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq awscli
+          fi
           ENDPOINT="https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
           BUCKET="${{ secrets.R2_BUCKET_NAME }}"
           aws s3 cp build-iso-output/fizos-latest.iso "s3://${BUCKET}/iso/fizos-latest.iso" --endpoint-url "${ENDPOINT}"
