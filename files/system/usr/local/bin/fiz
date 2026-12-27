@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CMD="${1:-welcome}"
+
+case "$CMD" in
+  setup-ai|setup-dev|setup-bangla|welcome|update)
+    exec ujust "$CMD"
+    ;;
+  *)
+    echo "FizOS CLI"
+    echo "Usage: fiz <command>"
+    echo "  setup-ai      Install Ollama (Local AI)"
+    echo "  setup-dev     Install Node.js, Python, GitHub CLI via brew"
+    echo "  setup-bangla  Configure Bengali keyboard input"
+    echo "  welcome       Open FizOS Welcome screen"
+    echo "  update        Upgrade FizOS via bootc"
+    ;;
+esac
+

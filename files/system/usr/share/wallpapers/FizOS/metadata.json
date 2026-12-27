@@ -1,0 +1,13 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "FizOS"
+      }
+    ],
+    "Id": "FizOS",
+    "License": "CC-BY-SA-4.0",
+    "Name": "FizOS"
+  }
+}
+

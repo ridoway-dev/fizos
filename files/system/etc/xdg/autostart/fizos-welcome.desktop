@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Welcome to FizOS
+Exec=/usr/local/bin/fizos-welcome --autostart
+Icon=/usr/share/pixmaps/fizos-icon.svg
+Terminal=false
+Type=Application
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+
