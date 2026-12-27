@@ -33,6 +33,8 @@ modules:
         - lohit-bengali-fonts
         - ibus-m17n
         - m17n-db
+        - virtualbox-guest-additions
+        - wl-clipboard
     remove:
       packages:
         - firefox
@@ -50,6 +52,13 @@ modules:
           - md.obsidian.Obsidian
           - com.obsproject.Studio
       - scope: user
+
+  - type: script
+    snippets:
+      - sed -i 's/^NAME=.*/NAME="FizOS"/' /usr/lib/os-release
+      - sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="FizOS 45 (KDE Plasma)"/' /usr/lib/os-release
+      - sed -i 's|^HOME_URL=.*|HOME_URL="https://github.com/ridoway-dev/fizos"|' /usr/lib/os-release
+      - sed -i 's/^DEFAULT_HOSTNAME=.*/DEFAULT_HOSTNAME="fizos"/' /usr/lib/os-release
 
   - type: signing
 
