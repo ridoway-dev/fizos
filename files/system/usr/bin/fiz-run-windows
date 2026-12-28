@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TARGET="${1:-}"
+if [ -z "$TARGET" ]; then
+  exec flatpak run com.usebottles.bottles
+fi
+
+FILENAME="$(basename "$TARGET")"
+EXT="${FILENAME##*.}"
+EXT_LOWER="$(echo "$EXT" | tr '[:upper:]' '[:lower:]')"
+
+CHOICE=$(kdialog --title "FizOS Windows App Support" \
+  --icon "/usr/share/pixmaps/fizos-icon.png" \
+  --menu "Run \"$FILENAME\" with:" \
+  "bottles" "Bottles (Recommended — Best Compatibility)" \
+  "wine" "Direct Wine (Quick Run)" 2>/dev/null || true)
+
+case "$CHOICE" in
+  bottles)
+    exec flatpak run com.usebottles.bottles -- "$TARGET"
+    ;;
+  wine)
+    if [ "$EXT_LOWER" = "msi" ]; then
+      exec wine msiexec /i "$TARGET"
+    else
+      exec wine "$TARGET"
+    fi
+    ;;
+esac
+

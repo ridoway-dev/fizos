@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=FizOS Windows App Runner
+Comment=Run Windows .exe and .msi applications via Bottles or Wine
+Exec=/usr/bin/fiz-run-windows %f
+Icon=wine
+Terminal=false
+Type=Application
+Categories=System;Utility;
+MimeType=application/x-ms-dos-executable;application/x-msi;application/x-msdownload;
+NoDisplay=true
+

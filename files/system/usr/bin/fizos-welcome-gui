@@ -81,7 +81,7 @@ class FizOSWelcome(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("FizOS Setup")
-        self.setFixedSize(640, 505)
+        self.setFixedSize(640, 565)
         icon_path = "/usr/share/pixmaps/fizos-icon.png"
         if os.path.exists(icon_path):
             self.setWindowIcon(QIcon(icon_path))
@@ -123,6 +123,7 @@ class FizOSWelcome(QWidget):
         grid.setSpacing(8)
 
         items = [
+            ("Windows Apps (Bottles)", "Run .exe & .msi installers natively", "Open", self.open_bottles),
             ("Local AI (Ollama)", "Run private LLMs locally", "Install", lambda: self.run_konsole("ujust setup-ai")),
             ("Developer Tools", "Node.js, Python & GitHub CLI", "Install", lambda: self.run_konsole("ujust setup-dev")),
             ("Bangla Keyboard", "Probhat & Unijoy via IBus", "Enable", lambda: self.run_konsole("ujust setup-bangla")),
@@ -180,6 +181,9 @@ class FizOSWelcome(QWidget):
 
     def open_discover(self):
         subprocess.Popen(["plasma-discover"])
+
+    def open_bottles(self):
+        subprocess.Popen(["flatpak", "run", "com.usebottles.bottles"])
 
 
 if __name__ == "__main__":

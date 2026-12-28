@@ -1,0 +1,5 @@
+[Default Applications]
+application/x-ms-dos-executable=fiz-windows-runner.desktop
+application/x-msi=fiz-windows-runner.desktop
+application/x-msdownload=fiz-windows-runner.desktop
+

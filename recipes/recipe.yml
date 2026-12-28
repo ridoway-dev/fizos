@@ -38,6 +38,9 @@ modules:
         - papirus-icon-theme
         - python3-pyqt6
         - jetbrains-mono-fonts
+        - wine
+        - winetricks
+        - cabextract
     remove:
       packages:
         - firefox
@@ -54,11 +57,13 @@ modules:
           - org.libreoffice.LibreOffice
           - md.obsidian.Obsidian
           - com.obsproject.Studio
+          - com.usebottles.bottles
       - scope: user
 
   - type: script
     snippets:
-      - chmod +x /usr/bin/fiz /usr/bin/fiz-layout /usr/bin/fizos-welcome /usr/bin/fizos-welcome-gui
+      - chmod +x /usr/bin/fiz /usr/bin/fiz-layout /usr/bin/fiz-run-windows /usr/bin/fizos-welcome /usr/bin/fizos-welcome-gui
+      - update-desktop-database /usr/share/applications || true
       - sed -i 's/^NAME=.*/NAME="FizOS"/' /usr/lib/os-release
       - sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="FizOS 45 (KDE Plasma)"/' /usr/lib/os-release
       - sed -i 's/^VARIANT=.*/VARIANT="FizOS Desktop"/' /usr/lib/os-release
