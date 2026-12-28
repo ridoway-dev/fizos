@@ -1,0 +1,16 @@
+[Effect-blur]
+BlurStrength=10
+NoiseStrength=2
+
+[Plugins]
+blurEnabled=true
+contrastEnabled=true
+kwin4_effect_translucencyEnabled=true
+
+[org.kde.kdecoration2]
+BorderSize=None
+BorderSizeAuto=false
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+library=org.kde.breeze
+

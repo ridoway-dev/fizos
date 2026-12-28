@@ -22,6 +22,14 @@ setup-bangla:
 welcome:
     /usr/bin/fizos-welcome
 
+# Switch desktop to Windows 11 centered floating layout
+layout-win11:
+    /usr/bin/fiz-layout win11
+
+# Switch desktop to macOS top bar + bottom floating dock
+layout-macos:
+    /usr/bin/fiz-layout macos
+
 # Update FizOS system image
 update:
     sudo bootc upgrade

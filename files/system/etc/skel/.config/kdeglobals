@@ -1,10 +1,15 @@
 [General]
-ColorScheme=BreezeDark
-Name=Breeze Dark
+AccentColor=247,148,29
+ColorScheme=FizOSObsidian
+Name=FizOS Obsidian
+fixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0
+font=Noto Sans,10,-1,5,400,0,0,0,0,0
+menuFont=Noto Sans,10,-1,5,400,0,0,0,0,0
+smallestReadableFont=Noto Sans,8,-1,5,400,0,0,0,0,0
+toolBarFont=Noto Sans,10,-1,5,400,0,0,0,0,0
 
 [KDE]
 LookAndFeelPackage=org.kde.breezedark.desktop
 
 [Icons]
 Theme=Papirus-Dark
-

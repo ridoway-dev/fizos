@@ -78,7 +78,7 @@ class FizOSWelcome(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Welcome to FizOS")
-        self.setFixedSize(720, 500)
+        self.setFixedSize(740, 560)
         icon_path = "/usr/share/pixmaps/fizos-icon.png"
         if os.path.exists(icon_path):
             self.setWindowIcon(QIcon(icon_path))
@@ -128,6 +128,33 @@ class FizOSWelcome(QWidget):
             grid.addWidget(ActionCard(t, d, b, c, fn), idx // 3, idx % 3)
 
         root.addLayout(grid)
+
+        # Desktop Layout Switcher Bar
+        layout_box = QFrame()
+        layout_box.setStyleSheet("background-color: #161B24; border: 1px solid #262D3D; border-radius: 12px;")
+        l_row = QHBoxLayout(layout_box)
+        l_row.setContentsMargins(16, 10, 16, 10)
+        l_lbl = QLabel("Desktop Layout:")
+        l_lbl.setStyleSheet("color: #F8FAFC; font-weight: 700; font-size: 13px; background: transparent;")
+        l_row.addWidget(l_lbl)
+        l_sub = QLabel("Switch anytime in 1 click")
+        l_sub.setStyleSheet("color: #94A3B8; font-size: 12px; background: transparent;")
+        l_row.addWidget(l_sub)
+        l_row.addStretch()
+
+        btn_win = QPushButton("Windows 11 Style")
+        btn_win.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_win.setStyleSheet("background-color: #F7941D; color: #0B0D12; font-weight: 700; font-size: 12px; padding: 7px 14px; border-radius: 8px; border: none;")
+        btn_win.clicked.connect(lambda: subprocess.Popen(["/usr/bin/fiz-layout", "win11"]))
+        l_row.addWidget(btn_win)
+
+        btn_mac = QPushButton("macOS Dock Style")
+        btn_mac.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_mac.setStyleSheet("background-color: #06B6D4; color: #0B0D12; font-weight: 700; font-size: 12px; padding: 7px 14px; border-radius: 8px; border: none;")
+        btn_mac.clicked.connect(lambda: subprocess.Popen(["/usr/bin/fiz-layout", "macos"]))
+        l_row.addWidget(btn_mac)
+
+        root.addWidget(layout_box)
 
         # Footer
         footer = QHBoxLayout()

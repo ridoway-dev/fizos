@@ -4,49 +4,17 @@
 FLAG="$HOME/.config/fizos-initialized"
 if [ ! -f "$FLAG" ]; then
   mkdir -p "$HOME/.config"
-  plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
   plasma-apply-lookandfeel -a org.kde.breezedark.desktop >/dev/null 2>&1 || true
+  plasma-apply-colorscheme FizOSObsidian >/dev/null 2>&1 || true
   if [ -f /usr/share/wallpapers/FizOS/contents/images/3840x2160.png ]; then
     plasma-apply-wallpaperimage /usr/share/wallpapers/FizOS/contents/images/3840x2160.png >/dev/null 2>&1 || true
   fi
   kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark >/dev/null 2>&1 || true
+  kwriteconfig6 --file kdeglobals --group General --key AccentColor "247,148,29" >/dev/null 2>&1 || true
+  kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "FizOS.profile" >/dev/null 2>&1 || true
 
-  # Configure Floating Translucent Panel, Kickoff f. icon, and Pinned Apps
-  python3 - << 'PY' >/dev/null 2>&1 || true
-import re
-from pathlib import Path
-
-applets = Path.home() / ".config/plasma-org.kde.plasma.desktop-appletsrc"
-if applets.exists():
-    txt = applets.read_text(encoding="utf-8", errors="ignore")
-    if "org.kde.plasma.kickoff" in txt and "icon=/usr/share/pixmaps/fizos-icon.svg" not in txt:
-        txt = txt.replace(
-            "plugin=org.kde.plasma.kickoff\n",
-            "plugin=org.kde.plasma.kickoff\nicon=/usr/share/pixmaps/fizos-icon.svg\n",
-        )
-    if "org.kde.plasma.icontasks" in txt and "launchers=" not in txt:
-        pinned = (
-            "launchers=applications:com.brave.Browser.desktop,"
-            "applications:org.kde.dolphin.desktop,"
-            "applications:org.kde.konsole.desktop,"
-            "applications:com.visualstudio.code.desktop,"
-            "applications:org.kde.discover.desktop\n"
-        )
-        txt = txt.replace(
-            "plugin=org.kde.plasma.icontasks\n",
-            "plugin=org.kde.plasma.icontasks\n" + pinned,
-        )
-    applets.write_text(txt, encoding="utf-8")
-
-plasmarc = Path.home() / ".config/plasmashellrc"
-if plasmarc.exists():
-    ptxt = plasmarc.read_text(encoding="utf-8", errors="ignore")
-    if "floating=" not in ptxt:
-        ptxt = re.sub(r"(\[PlasmaViews\]\[Panel \d+\])", r"\1\nfloating=1\npanelOpacity=1", ptxt)
-        plasmarc.write_text(ptxt, encoding="utf-8")
-PY
-
-  systemctl --user restart plasma-plasmashell >/dev/null 2>&1 || true
+  # Apply default FizOS Windows-11-style floating translucent layout
+  /usr/bin/fiz-layout win11 >/dev/null 2>&1 || true
   touch "$FLAG"
 fi
 
