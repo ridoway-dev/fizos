@@ -13,8 +13,8 @@ if [ ! -f "$FLAG" ]; then
   kwriteconfig6 --file kdeglobals --group General --key AccentColor "247,148,29" >/dev/null 2>&1 || true
   kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "FizOS.profile" >/dev/null 2>&1 || true
 
-  # Apply default FizOS Windows-11-style floating translucent layout
-  /usr/bin/fiz-layout win11 >/dev/null 2>&1 || true
+  # Apply default FizOS floating translucent panel
+  /usr/bin/fiz-layout >/dev/null 2>&1 || true
   touch "$FLAG"
 fi
 

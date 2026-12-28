@@ -4,7 +4,7 @@ set -euo pipefail
 CMD="${1:-welcome}"
 
 case "$CMD" in
-  setup-ai|setup-dev|setup-bangla|welcome|update|layout-win11|layout-macos)
+  setup-ai|setup-dev|setup-bangla|welcome|update)
     exec ujust "$CMD"
     ;;
   *)
@@ -13,8 +13,6 @@ case "$CMD" in
     echo "  setup-ai      Install Ollama (Local AI)"
     echo "  setup-dev     Install Node.js, Python, GitHub CLI via brew"
     echo "  setup-bangla  Configure Bengali keyboard input"
-    echo "  layout-win11  Switch to Windows 11 floating layout"
-    echo "  layout-macos  Switch to macOS Dock layout"
     echo "  welcome       Open FizOS Welcome screen"
     echo "  update        Upgrade FizOS via bootc"
     ;;

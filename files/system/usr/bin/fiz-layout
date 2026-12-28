@@ -1,78 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-MODE="${1:-win11}"
 QDBUS_BIN="$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus || true)"
-
 if [ -z "$QDBUS_BIN" ]; then
-  echo "qdbus6 not found; cannot switch Plasma layout."
+  echo "qdbus6 not found; cannot configure Plasma panel."
   exit 1
 fi
 
-if [ "$MODE" = "macos" ]; then
-  SCRIPT='
-var p = panels();
-for (var i = 0; i < p.length; i++) { p[i].remove(); }
-
-var topBar = new Panel("org.kde.panel");
-topBar.location = "top";
-topBar.height = 30;
-topBar.floating = false;
-topBar.opacity = "translucent";
-
-var k = topBar.addWidget("org.kde.plasma.kickoff");
-k.currentConfigGroup = ["General"];
-k.writeConfig("icon", "/usr/share/pixmaps/fizos-icon.svg");
-
-topBar.addWidget("org.kde.plasma.appmenu");
-topBar.addWidget("org.kde.plasma.panelspacer");
-topBar.addWidget("org.kde.plasma.digitalclock");
-topBar.addWidget("org.kde.plasma.panelspacer");
-topBar.addWidget("org.kde.plasma.systemtray");
-
-var dock = new Panel("org.kde.panel");
-dock.location = "bottom";
-dock.height = 54;
-dock.floating = true;
-dock.lengthMode = "fit";
-dock.alignment = "center";
-dock.hiding = "dodgewindows";
-dock.opacity = "translucent";
-
-var tasks = dock.addWidget("org.kde.plasma.icontasks");
-tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", "applications:com.brave.Browser.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:com.visualstudio.code.desktop,applications:org.kde.discover.desktop");
+SCRIPT='
+var allPanels = panels();
+for (var i = 0; i < allPanels.length; i++) {
+  var ws = allPanels[i].widgets();
+  for (var j = 0; j < ws.length; j++) {
+    var w = ws[j];
+    if (w.type == "org.kde.plasma.digitalclock") {
+      w.currentConfigGroup = ["Appearance"];
+      w.writeConfig("autoFontAndSize", "false");
+      w.writeConfig("fontSize", "8");
+      w.writeConfig("fontFamily", "Noto Sans");
+    }
+    if (w.type == "org.kde.plasma.kickoff") {
+      w.currentConfigGroup = ["General"];
+      w.writeConfig("icon", "/usr/share/pixmaps/fizos-icon.svg");
+    }
+  }
+}
 '
-elif [ "$MODE" = "win11" ]; then
-  SCRIPT='
-var p = panels();
-for (var i = 0; i < p.length; i++) { p[i].remove(); }
-
-var bar = new Panel("org.kde.panel");
-bar.location = "bottom";
-bar.height = 46;
-bar.floating = true;
-bar.opacity = "translucent";
-
-bar.addWidget("org.kde.plasma.panelspacer");
-
-var k = bar.addWidget("org.kde.plasma.kickoff");
-k.currentConfigGroup = ["General"];
-k.writeConfig("icon", "/usr/share/pixmaps/fizos-icon.svg");
-
-var tasks = bar.addWidget("org.kde.plasma.icontasks");
-tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", "applications:com.brave.Browser.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:com.visualstudio.code.desktop,applications:org.kde.discover.desktop");
-
-bar.addWidget("org.kde.plasma.panelspacer");
-bar.addWidget("org.kde.plasma.systemtray");
-bar.addWidget("org.kde.plasma.digitalclock");
-'
-else
-  echo "Usage: fiz-layout [win11|macos]"
-  exit 1
-fi
 
 "$QDBUS_BIN" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$SCRIPT" >/dev/null
-echo "Applied FizOS layout: $MODE"
-
+echo "Updated clock size and FizOS icon on existing panels."
